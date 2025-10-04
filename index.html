@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mangas_da_stella</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+    .comic-card {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .comic-card:hover {
+            transform: translateY(-5px) rotateX(5deg);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .chapter-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .chapter-list.active {
+            max-height: 500px;
+        }
+        .reader-view {
+            display: none;
+        }
+        .reader-view.active {
+            display: block;
+        }
+
+    </style>
+</head>
+<body> 
+    <div class="relative bg-gradient-to-r from-purple-900 to-indigo-800 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold mb-6">MangaVerse</h1>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">Flip through thousands of comics and manga with our immersive reader</p>
+            <div class="relative max-w-md mx-auto">
+                <input type="text" placeholder="Search for comics or manga..." class="w-full py-3 px-5 rounded-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <button class="absolute right-2 top-2 bg-purple-600 text-white p-2 rounded-full hover:bg-purple-700 transition">
+                    <i data-feather="search"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="container mx-auto px-4 py-12">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-3xl font-bold text-gray-800">Popular Releases</h2>
+            <div class="flex space-x-2">
+                <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">Comics</button>
+                <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Manga</button>
+                <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Manhwa</button>
+            </div>
+        </div>
+
+<!-- Comics Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <!-- Comic Card 1 -->
+            <div class="comic-card bg-white rounded-lg overflow-hidden shadow-lg cursor-pointer" onclick="showChapters('one-piece')">
+                <img src="data:image/jpeg;base64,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" alt="One Piece" class="w-full h-64 object-cover">
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-gray-800">One Piece</h3>
+                    <p class="text-gray-600 text-sm">Eiichiro Oda</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-sm text-purple-600">Ongoing</span>
+                        <span class="text-sm text-gray-500">1054 Chapters</span>
+                    </div>
+                </div>
+                <!-- Chapters List -->
+                <div id="one-piece-chapters" class="chapter-list bg-gray-50 px-4">
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('one-piece-1085')">
+                        <p class="text-sm font-medium">Chapter 1085</p>
+                        <p class="text-xs text-gray-500">2 days ago</p>
+                    </div>
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('one-piece-1084')">
+                        <p class="text-sm font-medium">Chapter 1084</p>
+                        <p class="text-xs text-gray-500">1 week ago</p>
+                    </div>
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('one-piece-1083')">
+                        <p class="text-sm font-medium">Chapter 1083</p>
+                        <p class="text-xs text-gray-500">2 weeks ago</p>
+                    </div>
+                    <div class="py-3 hover:bg-purple-50" onclick="showReader('one-piece-1082')">
+                        <p class="text-sm font-medium">Chapter 1082</p>
+                        <p class="text-xs text-gray-500">3 weeks ago</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comic Card 2 -->
+            <div class="comic-card bg-white rounded-lg overflow-hidden shadow-lg cursor-pointer" onclick="showChapters('berserk')">
+                <img src="http://static.photos/black/640x360/2" alt="Berserk" class="w-full h-64 object-cover">
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Berserk</h3>
+                    <p class="text-gray-600 text-sm">Kentaro Miura</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-sm text-purple-600">Ongoing</span>
+                        <span class="text-sm text-gray-500">374 Chapters</span>
+                    </div>
+                </div>
+                <!-- Chapters List -->
+                <div id="berserk-chapters" class="chapter-list bg-gray-50 px-4">
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('berserk-374')">
+                        <p class="text-sm font-medium">Chapter 374</p>
+                        <p class="text-xs text-gray-500">1 month ago</p>
+                    </div>
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('berserk-373')">
+                        <p class="text-sm font-medium">Chapter 373</p>
+                        <p class="text-xs text-gray-500">2 months ago</p>
+                    </div>
+                    <div class="py-3 hover:bg-purple-50" onclick="showReader('berserk-372')">
+                        <p class="text-sm font-medium">Chapter 372</p>
+                        <p class="text-xs text-gray-500">3 months ago</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comic Card 3 -->
+            <div class="comic-card bg-white rounded-lg overflow-hidden shadow-lg cursor-pointer" onclick="showChapters('batman')">
+                <img src="http://static.photos/blue/640x360/3" alt="Batman" class="w-full h-64 object-cover">
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Batman</h3>
+                    <p class="text-gray-600 text-sm">DC Comics</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-sm text-purple-600">Ongoing</span>
+                        <span class="text-sm text-gray-500">1200+ Issues</span>
+                    </div>
+                </div>
+                <!-- Chapters List -->
+                <div id="batman-chapters" class="chapter-list bg-gray-50 px-4">
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('batman-136')">
+                        <p class="text-sm font-medium">Issue #136</p>
+                        <p class="text-xs text-gray-500">1 week ago</p>
+                    </div>
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('batman-135')">
+                        <p class="text-sm font-medium">Issue #135</p>
+                        <p class="text-xs text-gray-500">2 weeks ago</p>
+                    </div>
+                    <div class="py-3 hover:bg-purple-50" onclick="showReader('batman-134')">
+                        <p class="text-sm font-medium">Issue #134</p>
+                        <p class="text-xs text-gray-500">3 weeks ago</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comic Card 4 -->
+            <div class="comic-card bg-white rounded-lg overflow-hidden shadow-lg cursor-pointer" onclick="showChapters('attack-on-titan')">
+                <img src="http://static.photos/black/640x360/4" alt="Attack on Titan" class="w-full h-64 object-cover">
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Attack on Titan</h3>
+                    <p class="text-gray-600 text-sm">Hajime Isayama</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-sm text-purple-600">Completed</span>
+                        <span class="text-sm text-gray-500">139 Chapters</span>
+                    </div>
+                </div>
+                <!-- Chapters List -->
+                <div id="attack-on-titan-chapters" class="chapter-list bg-gray-50 px-4">
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('attack-on-titan-139')">
+                        <p class="text-sm font-medium">Chapter 139</p>
+                        <p class="text-xs text-gray-500">Final Chapter</p>
+                    </div>
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('attack-on-titan-138')">
+                        <p class="text-sm font-medium">Chapter 138</p>
+                        <p class="text-xs text-gray-500">April 2021</p>
+                    </div>
+                    <div class="py-3 hover:bg-purple-50" onclick="showReader('attack-on-titan-137')">
+                        <p class="text-sm font-medium">Chapter 137</p>
+                        <p class="text-xs text-gray-500">March 2021</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comic Card 5 -->
+            <div class="comic-card bg-white rounded-lg overflow-hidden shadow-lg cursor-pointer" onclick="showChapters('spider-man')">
+                <img src="http://static.photos/red/640x360/5" alt="Spider-Man" class="w-full h-64 object-cover">
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Amazing Spider-Man</h3>
+                    <p class="text-gray-600 text-sm">Marvel Comics</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-sm text-purple-600">Ongoing</span>
+                        <span class="text-sm text-gray-500">900+ Issues</span>
+                    </div>
+                </div>
+                <!-- Chapters List -->
+                <div id="spider-man-chapters" class="chapter-list bg-gray-50 px-4">
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('spider-man-93')">
+                        <p class="text-sm font-medium">Issue #93</p>
+                        <p class="text-xs text-gray-500">1 week ago</p>
+                    </div>
+                    <div class="py-3 border-b border-gray-200 hover:bg-purple-50" onclick="showReader('spider-man-92')">
+                        <p class="text-sm font-medium">Issue #92</p>
+                        <p class="text-xs text-gray-500">2 weeks ago</p>
+                    </div>
+                    <div class="py-3 hover:bg-purple-50" onclick="showReader('spider-man-91')">
+                        <p class="text-sm font-medium">Issue #91</p>
+                        <p class="text-xs text-gray-500">3 weeks ago</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reader Modal -->
+    <div id="reader-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 overflow-y-auto hidden">
+        <div class="container mx-auto px-4 py-10 relative">
+            <button onclick="closeReader()" class="absolute top-4 right-4 text-white text-2xl bg-purple-600 rounded-full w-10 h-10 flex items-center justify-center hover:bg-purple-700 transition">
+                <i data-feather="x"></i>
+            </button>
+            
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="reader-title" class="text-2xl font-bold text-white">One Piece - Chapter 1085</h2>
+                <div class="flex space-x-2">
+                    <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                        <i data-feather="bookmark" class="mr-2"></i> Bookmark
+                    </button>
+                </div>
+            </div>
+
+            <div id="reader-content" class="bg-gray-900 rounded-lg p-4 flex flex-col items-center">
+                <!-- Pages will be inserted here -->
+                <img src="http://static.photos/red/1024x576/101" alt="Page 1" class="mb-4 max-w-full h-auto rounded shadow-lg">
+                <img src="http://static.photos/red/1024x576/102" alt="Page 2" class="mb-4 max-w-full h-auto rounded shadow-lg">
+                <img src="http://static.photos/red/1024x576/103" alt="Page 3" class="mb-4 max-w-full h-auto rounded shadow-lg">
+                <img src="http://static.photos/red/1024x576/104" alt="Page 4" class="mb-4 max-w-full h-auto rounded shadow-lg">
+                <img src="http://static.photos/red/1024x576/105" alt="Page 5" class="max-w-full h-auto rounded shadow-lg">
+            </div>
+
+            <div class="flex justify-between mt-6">
+                <button class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                    <i data-feather="chevron-left" class="mr-2"></i> Previous Chapter
+                </button>
+                <button class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                    Next Chapter <i data-feather="chevron-right" class="ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">MangaVerse</h3>
+                    <p class="text-gray-400">Your ultimate destination for comics and manga from around the world.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Explore</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Popular</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">New Releases</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Genres</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Authors</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">DMCA</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i data-feather="twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i data-feather="instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i data-feather="facebook"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i data-feather="discord"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2023 MangaVerse. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle chapters list
+        function showChapters(comicId) {
+            const chapters = document.getElementById(`${comicId}-chapters`);
+            const allChapters = document.querySelectorAll('.chapter-list');
+            
+            // Close all other chapters lists
+            allChapters.forEach(chapter => {
+                if (chapter.id !== `${comicId}-chapters`) {
+                    chapter.classList.remove('active');
+                }
+            });
+            
+            // Toggle current chapters list
+            chapters.classList.toggle('active');
+        }
+
+        // Show reader modal
+        function showReader(chapterId) {
+            const modal = document.getElementById('reader-modal');
+            const title = document.getElementById('reader-title');
+            
+            // Set title based on chapter
+            if (chapterId.includes('one-piece')) {
+                title.textContent = `One Piece - Chapter ${chapterId.split('-')[2]}`;
+            } else if (chapterId.includes('berserk')) {
+                title.textContent = `Berserk - Chapter ${chapterId.split('-')[1]}`;
+            } else if (chapterId.includes('batman')) {
+                title.textContent = `Batman - Issue #${chapterId.split('-')[1]}`;
+            } else if (chapterId.includes('attack-on-titan')) {
+                title.textContent = `Attack on Titan - Chapter ${chapterId.split('-')[3]}`;
+            } else if (chapterId.includes('spider-man')) {
+                title.textContent = `Amazing Spider-Man - Issue #${chapterId.split('-')[2]}`;
+            }
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close reader modal
+        function closeReader() {
+            const modal = document.getElementById('reader-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Initialize feather icons
+        document.addEventListener('DOMContentLoaded', function() {
+            feather.replace();
+        });
+    </script>
+</body>
+</html>
